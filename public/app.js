@@ -228,34 +228,37 @@ function animateRows(board, before) {
 
 function playerRow(r, i, rows) {
   const setKey = `set:${exerciseId}:${r.id}`;
-  const reps = () => Math.min(1000, Math.max(1, Math.round(Number(size.value)) || 0));
-  const add = (sign) => queue({ type: 'add', date, exerciseId, playerId: r.id, delta: sign * reps() });
-  const minus = h('button', { type: 'button', className: 'minus', title: 'Undo one set', onclick: () => add(-1) });
-  const plus = h('button', { type: 'button', className: 'plus', title: 'Add one set', onclick: () => add(1) });
-  const label = () => { minus.textContent = `−${reps()}`; plus.textContent = `+${reps()}`; };
   const size = h('input', {
     type: 'number', min: 1, max: 1000, inputMode: 'numeric',
     value: store.get(setKey) ?? 10,
     ariaLabel: `Reps per set for ${r.name}`,
-    title: 'Reps per set: type a number',
-    onfocus: () => size.select(),
-    oninput: label,
     onchange: () => store.set(setKey, size.value),
   });
-  label();
+  const reps = () => Math.min(1000, Math.max(1, Math.round(Number(size.value)) || 0));
+  const add = (sign) => queue({ type: 'add', date, exerciseId, playerId: r.id, delta: sign * reps() });
 
-  // Tap the count to type the exact total; sent as a difference so it merges with others' taps.
-  const editTotal = () => {
-    const when = date === today() ? 'today' : `on ${date}`;
-    const input = prompt(`${r.name}'s total ${when}:`, r.count);
-    if (input === null) return;
-    const total = Number(input.trim());
-    if (input.trim() === '' || !Number.isInteger(total) || total < 0 || total > 10000) {
-      alert('Please enter a whole number from 0 to 10000.');
-      return;
-    }
-    if (total !== r.count) queue({ type: 'add', date, exerciseId, playerId: r.id, delta: total - r.count });
-  };
+  // The day's count is typed directly. It is sent as a difference so it merges with others' taps.
+  const total = h('input', {
+    type: 'number', min: 0, max: 10000, inputMode: 'numeric',
+    className: 'count-input',
+    value: r.count,
+    ariaLabel: `${r.name}'s total`,
+    title: 'Type the total',
+    onfocus: () => total.select(),
+    onkeydown: (e) => {
+      if (e.key === 'Enter') total.blur();
+      if (e.key === 'Escape') { total.value = r.count; total.blur(); }
+    },
+    onchange: () => {
+      const n = Number(total.value);
+      if (total.value.trim() === '' || !Number.isInteger(n) || n < 0 || n > 10000) {
+        total.value = r.count;
+        alert('Please enter a whole number from 0 to 10000.');
+        return;
+      }
+      if (n !== r.count) queue({ type: 'add', date, exerciseId, playerId: r.id, delta: n - r.count });
+    },
+  });
   // Rank is shared on ties; nobody gets a medal for zero.
   const rank = r.count > 0 ? rows.findIndex((x) => x.count === r.count) + 1 : null;
   const medal = { 1: '🥇', 2: '🥈', 3: '🥉' }[rank];
@@ -263,13 +266,15 @@ function playerRow(r, i, rows) {
   const tr = h('tr', { className: r.count === 0 ? 'zero' : '' },
     h('td', { className: 'rank', textContent: medal ?? rank ?? '–' }),
     h('td', { className: 'name' }, r.name, riseTag(r.id)),
-    h('td', { className: 'num count' },
-      h('button', { type: 'button', className: 'count-edit', title: 'Tap to type the exact total', onclick: editTotal },
-        h('span', { textContent: r.count }),
+    h('td', { className: 'num count' }, total),
+    h('td', { className: 'num muted', textContent: r.total }),
+    h('td', { className: 'act' },
+      h('div', { className: 'stepper' },
+        h('button', { type: 'button', className: 'minus', textContent: '−', title: 'Undo one set', onclick: () => add(-1) }),
+        size,
+        h('button', { type: 'button', className: 'plus', textContent: '+', title: 'Add one set', onclick: () => add(1) }),
       ),
     ),
-    h('td', { className: 'num muted', textContent: r.total }),
-    h('td', { className: 'act' }, h('div', { className: 'stepper' }, minus, size, plus)),
   );
   tr.dataset.id = r.id;
   tr.dataset.count = r.count;
