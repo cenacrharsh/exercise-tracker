@@ -1,0 +1,12 @@
+{
+  "name": "rubick-exercise-leaderboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.js",
+    "restore": "node --env-file-if-exists=.env.local scripts/restore.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}

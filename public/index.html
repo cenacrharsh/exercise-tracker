@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rubick Leaderboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Rubick Exercise Leaderboard</h1>
+    <span id="status" class="status"></span>
+  </header>
+
+  <section class="bar">
+    <nav id="exercises" class="tabs" aria-label="Exercises"></nav>
+    <form id="add-exercise" class="inline-form">
+      <input name="name" placeholder="New exercise, e.g. Push-ups" maxlength="40" required>
+      <button>Add exercise</button>
+    </form>
+  </section>
+
+  <section class="bar">
+    <label class="date">Day
+      <input type="date" id="date">
+    </label>
+    <button id="today" type="button" class="ghost">Today</button>
+    <button id="refresh" type="button" class="ghost" title="Reload latest scores">Refresh</button>
+    <button id="download" type="button" class="ghost" title="Save a copy of all data to this device">Download backup</button>
+  </section>
+
+  <main id="board"></main>
+
+  <form id="add-player" class="inline-form">
+    <input name="name" placeholder="New player name" maxlength="40" required>
+    <button>Add player</button>
+  </form>
+
+  <details id="manage">
+    <summary>Manage players &amp; exercises</summary>
+    <div id="manage-body"></div>
+  </details>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
