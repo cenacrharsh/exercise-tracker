@@ -81,11 +81,20 @@ function applyOps(data, ops) {
 const json = (body, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
-export async function GET() {
-  return json((await load()).data);
-}
+// Unexpected failures (e.g. storage misconfigured) come back as JSON with the real
+// message, so the page can show it, and are logged for Vercel's Logs tab.
+const reportErrors = (handler) => async (request) => {
+  try {
+    return await handler(request);
+  } catch (e) {
+    console.error(e);
+    return json({ error: `${e.name}: ${e.message}` }, 500);
+  }
+};
 
-export async function POST(request) {
+export const GET = reportErrors(async () => json((await load()).data));
+
+export const POST = reportErrors(async (request) => {
   let ops;
   try {
     ({ ops } = await request.json());
@@ -109,4 +118,4 @@ export async function POST(request) {
     }
   }
   return json({ error: 'Too many simultaneous updates, try again' }, 409);
-}
+});

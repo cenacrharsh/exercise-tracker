@@ -35,7 +35,7 @@ body {
 }
 header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 h1 { font-size: 1.35rem; margin: 0 0 12px; }
-.status { font-size: 0.8rem; color: var(--muted); }
+.status { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
 .status.error { color: var(--error); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }

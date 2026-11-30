@@ -66,7 +66,7 @@ async function flush({ keepalive = false } = {}) {
     console.error(e);
     pending = [...inflight, ...pending];
     inflight = null;
-    setStatus('Not saved, retrying…', true);
+    setStatus(`Not saved (${e.message}), retrying…`, true);
     clearTimeout(timer);
     timer = setTimeout(flush, RETRY_DELAY_MS);
   }
@@ -78,12 +78,13 @@ async function refresh() {
   if (inflight || pending.length) return flush();
   try {
     const res = await fetch('/api/data', { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    server = await res.json();
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    server = body;
     setStatus('Up to date');
   } catch (e) {
     console.error(e);
-    setStatus('Could not load', true);
+    setStatus(`Could not load (${e.message})`, true);
   }
   render();
 }
